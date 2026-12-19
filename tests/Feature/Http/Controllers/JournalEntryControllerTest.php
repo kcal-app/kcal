@@ -54,6 +54,16 @@ class JournalEntryControllerTest extends HttpControllerTestCase
         $this->get($url)->assertMethodNotAllowed();
     }
 
+    public function testCancellingDeletionReturnsToEntryDate(): void
+    {
+        $entry = $this->factory()->for($this->user)->create(['date' => '2024-01-15']);
+
+        $response = $this->get(route('journal-entries.delete', $entry));
+
+        $response->assertOk();
+        $response->assertSee('href="'.route('journal-entries.index', ['date' => '2024-01-15']).'"', false);
+    }
+
     public function testJournalEntriesCannotBeEdited(): void
     {
         $entry = $this->createInstance();
