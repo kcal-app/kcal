@@ -1,5 +1,5 @@
 FROM node:24-trixie-slim AS node
-FROM composer:2.8 AS composer
+FROM composer:2.11 AS composer
 FROM php:8.4-cli-trixie
 
 ARG WWWGROUP=1000
