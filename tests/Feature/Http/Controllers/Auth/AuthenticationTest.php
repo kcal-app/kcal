@@ -26,6 +26,7 @@ class AuthenticationTest extends TestCase
         file_put_contents($hotFile, 'http://localhost:5173');
         Vite::useHotFile($hotFile);
         $this->app['env'] = 'local';
+        config(['app.debug' => true]);
 
         try {
             $response = $this->get('/login');
@@ -47,11 +48,13 @@ class AuthenticationTest extends TestCase
         file_put_contents($hotFile, 'http://localhost:5173');
         Vite::useHotFile($hotFile);
         $this->app['env'] = 'production';
+        config(['app.debug' => true]);
 
         try {
             $response = $this->get('/login');
 
             $response->assertOk();
+            $response->assertHeader('Content-Security-Policy');
             $this->assertStringNotContainsString('localhost:5173', $response->headers->get('Content-Security-Policy'));
             $this->assertStringNotContainsString('worker-src', $response->headers->get('Content-Security-Policy'));
         } finally {

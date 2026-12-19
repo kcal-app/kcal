@@ -29,6 +29,8 @@ return [
      */
     'enabled' => env('CSP_ENABLED', true),
 
+    'enabled_while_hot_reloading' => true,
+
     /*
      * The class responsible for generating the nonces used in inline tags and headers.
      */
