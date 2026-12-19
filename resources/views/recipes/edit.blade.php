@@ -176,71 +176,72 @@
 
     @once
         @push('styles')
-            <link rel="stylesheet" href="{{ asset('css/recipes/edit.css') }}">
+            @vite('resources/css/recipes/edit.css')
         @endpush
     @endonce
 
     @once
         @push('scripts')
-            <script src="{{ asset('js/draggable.js') }}"></script>
-            <script src="{{ asset('js/quill.js') }}"></script>
+            @vite(['resources/js/draggable.js', 'resources/js/quill.js'])
             <script type="text/javascript">
+                let description;
+                document.addEventListener('DOMContentLoaded', () => {
+                    // Enforce inline (style-base) alignment.
+                    const AlignStyle = Quill.import('attributors/style/align');
+                    Quill.register(AlignStyle, true);
 
-                // Enforce inline (style-base) alignment.
-                const AlignStyle = Quill.default.import('attributors/style/align');
-                Quill.default.register(AlignStyle, true);
+                    // Activate Quill editor.
+                    description = new Quill('.quill-editor', {
+                        modules: {
+                            toolbar: [
+                                [{ 'header': [1, 2, 3, 4, false] }],
+                                ['bold', 'italic', 'underline', 'strike'],
+                                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                                [{ 'script': 'sub'}, { 'script': 'super' }],
+                                [{ 'indent': '-1'}, { 'indent': '+1' }],
+                                ['blockquote', 'code-block'],
+                                [{ 'color': [] }, { 'background': [] }],
+                                [{ 'align': [] }],
+                                ['clean']
+                            ]
+                        },
+                        theme: 'snow'
+                    });
+                    try {
+                        description.setContents(JSON.parse(document.querySelector('input[name="description_delta"]').value));
+                    } catch (e) {
+                        console.error(e)
+                    }
 
-                // Activate Quill editor.
-                const description = new Quill.default('.quill-editor', {
-                    modules: {
-                        toolbar: [
-                            [{ 'header': [1, 2, 3, 4, false] }],
-                            ['bold', 'italic', 'underline', 'strike'],
-                            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-                            [{ 'script': 'sub'}, { 'script': 'super' }],
-                            [{ 'indent': '-1'}, { 'indent': '+1' }],
-                            ['blockquote', 'code-block'],
-                            [{ 'color': [] }, { 'background': [] }],
-                            [{ 'align': [] }],
-                            ['clean']
-                        ]
-                    },
-                    theme: 'snow'
+                    // Activate ingredient sortable.
+                    const ingredientsSortable = new Draggable.Sortable(document.querySelector('.ingredients'), {
+                        draggable: '.draggable',
+                        handle: '.draggable-handle',
+                        mirror: {
+                            appendTo: '.ingredients',
+                            constrainDimensions: true,
+                        },
+                    })
+
+                    // Recalculate weight (order) of all ingredients.
+                    ingredientsSortable.on('drag:stopped', (e) => {
+                        Array.from(e.sourceContainer.children)
+                            .filter(el => el.classList.contains('draggable'))
+                            .forEach((el, index) => {
+                                el.querySelector('input[name$="[weight][]"]').value = index;
+                            });
+                    })
+
+                    // Activate step draggables.
+                    new Draggable.Sortable(document.querySelector('.steps'), {
+                        draggable: '.draggable',
+                        handle: '.draggable-handle',
+                        mirror: {
+                            appendTo: '.steps',
+                            constrainDimensions: true,
+                        },
+                    })
                 });
-                try {
-                    description.setContents(JSON.parse(document.querySelector('input[name="description_delta"]').value));
-                } catch (e) {
-                    console.error(e)
-                }
-
-                // Activate ingredient sortable.
-                const ingredientsSortable = new Draggable.Sortable(document.querySelector('.ingredients'), {
-                    draggable: '.draggable',
-                    handle: '.draggable-handle',
-                    mirror: {
-                        appendTo: '.ingredients',
-                        constrainDimensions: true,
-                    },
-                })
-
-                // Recalculate weight (order) of all ingredients.
-                ingredientsSortable.on('drag:stopped', (e) => {
-                    Array.from(e.sourceContainer.children)
-                        .filter(el => el.classList.contains('draggable'))
-                        .forEach((el, index) => {
-                            el.querySelector('input[name$="[weight][]"]').value = index;
-                        });
-                })
-
-                // Activate step draggables.
-                new Draggable.Sortable(document.querySelector('.steps'), {
-                    draggable: '.draggable',
-                    handle: '.draggable-handle',
-                    mirror: {
-                        appendTo: '.steps',
-                        constrainDimensions: true,
-                    },
-                })
             </script>
             <script type="text/javascript">
                 /**

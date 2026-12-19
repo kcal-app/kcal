@@ -2,6 +2,7 @@
 
 namespace App\Services\Csp\Policies;
 
+use Illuminate\Support\Facades\Vite;
 use Spatie\Csp\Directive;
 use Spatie\Csp\Keyword;
 use Spatie\Csp\Policy;
@@ -28,5 +29,14 @@ class DefaultPolicy implements Preset
             ->add(Directive::SCRIPT, [Keyword::SELF, Keyword::UNSAFE_EVAL, Keyword::UNSAFE_INLINE])
             ->add(Directive::STYLE, [Keyword::SELF, Keyword::UNSAFE_INLINE])
             ->add(Directive::FRAME, Keyword::NONE);
+
+        if (app()->environment('local') && Vite::isRunningHot()) {
+            $viteUrl = trim(file_get_contents(Vite::hotFile()));
+
+            $policy
+                ->add([Directive::CONNECT, Directive::SCRIPT, Directive::STYLE], $viteUrl)
+                ->add(Directive::CONNECT, preg_replace('/^http/', 'ws', $viteUrl))
+                ->add(Directive::WORKER, [Keyword::SELF, Scheme::BLOB]);
+        }
     }
 }

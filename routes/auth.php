@@ -39,7 +39,7 @@ Route::middleware(['auth'])->group(function () {
     // Journal entries.
     Route::get('/journal-entries/create/from-nutrients', [JournalEntryController::class, 'createFromNutrients'])->name('journal-entries.create.from-nutrients');
     Route::post('/journal-entries/create/from-nutrients', [JournalEntryController::class, 'storeFromNutrients'])->name('journal-entries.store.from-nutrients');
-    Route::resource('journal-entries', JournalEntryController::class);
+    Route::resource('journal-entries', JournalEntryController::class)->except(['show', 'edit', 'update']);
     Route::get('/journal-entries/{journal_entry}/delete', [JournalEntryController::class, 'delete'])->name('journal-entries.delete');
 
     // Meals.

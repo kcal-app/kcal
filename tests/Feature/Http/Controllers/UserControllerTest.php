@@ -41,12 +41,16 @@ class UserControllerTest extends HttpControllerTestCase
         return $this->factory()->createOneWithMedia();
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
-    public function testCanViewInstance(): void
+    public function testUsersCannotBeViewedIndividually(): void
     {
-        // Users are not independently viewable.
+        $url = route('users.index').'/'.$this->user->getKey();
+
+        $this->get($url)->assertMethodNotAllowed();
+    }
+
+    public function testCanEditInstance(): void
+    {
+        $this->assertCanEditInstance();
     }
 
     /**

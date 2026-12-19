@@ -10,6 +10,6 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware(['auth', 'can:administer,\App\Models\User'])->group(function () {
-    Route::resource('users', UserController::class);
+    Route::resource('users', UserController::class)->except(['show']);
     Route::get('/users/{user}/delete', [UserController::class, 'delete'])->name('users.delete');
 });

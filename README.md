@@ -165,6 +165,7 @@ General requirements for any deployment are:
 
  - PHP 8.4 or later with Composer 2.x and PHP extensions: `bcmath`, `curl`, `gd`, `intl`,
    `mbstring`, `xml`, `zip`.
+ - Node.js 24 and npm to build frontend assets for manual deployments.
  - Web server/proxy (Apache, nginx, etc.)
  - Database (MySQL/MariaDB, PostgreSQL, etc.)
 
@@ -279,6 +280,8 @@ section for other options if lower memory support is needed.
 1. Install dependencies and generate an app key to use in the next step.
 
        composer install --optimize-autoloader --no-dev
+       npm ci
+       npm run build
        php artisan --no-ansi key:generate --show
 
 1. Copy environment config file and adjust as desired.
@@ -305,6 +308,9 @@ section for other options if lower memory support is needed.
        sudo chmod g+s {storage,public}
 
 1. Visit the `APP_URL` and log in!
+
+For frontend development, run `npm run dev` alongside the application server for
+Vite hot reloading. Run `npm run build` to generate production assets.
 
 ## Configuration
 
@@ -519,11 +525,29 @@ Resets and seeds the database by executing the following artisan commands:
 
 ### Testing
 
-Ensure that Sail is running (primarily to provide ElasticSearch):
+The full suite requires Composer development dependencies, an app key, MariaDB or
+MySQL, Elasticsearch, and built frontend assets. The Dev Container setup installs
+dependencies and builds the assets automatically. After frontend changes, rebuild
+them with `npm run build`.
+
+**Use disposable test services and media storage, not production data.**
+`--recreate-databases` drops and recreates databases named
+`<DB_DATABASE>_test_<worker>`; the test configuration uses the database root
+user. Tests can also write to the configured Elasticsearch indexes and media
+disk, which are not isolated by the parallel database runner. Configure separate
+test services and storage before running the suite.
+
+From inside the Dev Container, run:
+
+    php artisan test --parallel --recreate-databases
+
+To run from the host with Sail instead:
 
     vendor/bin/sail up -d
-
-Execute tests.
-
-    vendor/bin/sail artisan dev:cache-clear
+    vendor/bin/sail npm ci
+    vendor/bin/sail npm run build
     vendor/bin/sail artisan test --parallel --recreate-databases
+
+If configuration is cached, clear it before testing so the test environment
+settings are loaded: `php artisan config:clear` inside the container, or
+`vendor/bin/sail artisan config:clear` from the host.

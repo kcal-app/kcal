@@ -20,4 +20,4 @@ if php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $a
 	php artisan db:seed --force --no-interaction
 fi
 
-npm run dev
+npm run build

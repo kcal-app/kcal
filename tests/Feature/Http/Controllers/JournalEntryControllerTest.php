@@ -8,6 +8,7 @@ use App\Models\JournalEntry;
 use App\Models\User;
 use Database\Factories\JournalEntryFactory;
 use Illuminate\Foundation\Testing\WithFaker;
+use PHPUnit\Framework\Attributes\TestWith;
 
 class JournalEntryControllerTest extends HttpControllerTestCase
 {
@@ -45,20 +46,36 @@ class JournalEntryControllerTest extends HttpControllerTestCase
         return $this->factory()->for($this->user)->create();
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
-    public function testCanViewInstance(): void
+    public function testJournalEntriesCannotBeViewedIndividually(): void
     {
-        // Journal entries are not independently viewable.
+        $entry = $this->createInstance();
+        $url = route('journal-entries.index').'/'.$entry->getKey();
+
+        $this->get($url)->assertMethodNotAllowed();
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
-    public function testCanEditInstance(): void
+    public function testJournalEntriesCannotBeEdited(): void
     {
-        // Journal entries are not editable.
+        $entry = $this->createInstance();
+        $url = route('journal-entries.index').'/'.$entry->getKey().'/edit';
+
+        $this->get($url)->assertNotFound();
+    }
+
+    #[TestWith(['PUT'])]
+    #[TestWith(['PATCH'])]
+    public function testJournalEntriesCannotBeUpdated(string $method): void
+    {
+        $entry = $this->createInstance();
+        $url = route('journal-entries.index').'/'.$entry->getKey();
+
+        $response = $this->call($method, $url, ['summary' => 'Changed']);
+
+        $response->assertMethodNotAllowed();
+        $this->assertDatabaseHas('journal_entries', [
+            'id' => $entry->getKey(),
+            'summary' => $entry->summary,
+        ]);
     }
 
     public function testCanAddInstance(): void

@@ -1,1 +1,3 @@
-window.Draggable = require('@shopify/draggable');
+import * as Draggable from '@shopify/draggable';
+
+window.Draggable = Draggable;

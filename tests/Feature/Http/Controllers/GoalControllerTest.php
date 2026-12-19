@@ -41,6 +41,11 @@ class GoalControllerTest extends HttpControllerTestCase
         return $this->factory()->for($this->user)->create();
     }
 
+    public function testCanViewInstance(): void
+    {
+        $this->assertCanViewInstance();
+    }
+
     /**
      * @inheritdoc
      */
@@ -58,9 +63,6 @@ class GoalControllerTest extends HttpControllerTestCase
         $response->assertSessionHasNoErrors();
     }
 
-    /**
-     * @inheritdoc
-     */
     public function testCanEditInstance(): void
     {
         $instance = $this->createInstance();

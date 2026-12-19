@@ -41,6 +41,16 @@ class FoodControllerTest extends HttpControllerTestCase
         return $this->factory()->hasTags(5)->create();
     }
 
+    public function testCanViewInstance(): void
+    {
+        $this->assertCanViewInstance();
+    }
+
+    public function testCanEditInstance(): void
+    {
+        $this->assertCanEditInstance();
+    }
+
     public function testCanAddFoodWithoutNutrients(): void
     {
         /** @var \App\Models\Food $food */

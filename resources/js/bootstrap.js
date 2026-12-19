@@ -1,11 +1,10 @@
-// Load Lodash.
-window._ = require('lodash');
+import _ from 'lodash';
+import axios from 'axios';
+import Alpine from 'alpinejs';
 
-// Load Axios.
-window.axios = require('axios');
+window._ = _;
+window.axios = axios;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
-// Load AlpineJS.
-import Alpine from 'alpinejs';
 window.Alpine = Alpine;
 Alpine.start();

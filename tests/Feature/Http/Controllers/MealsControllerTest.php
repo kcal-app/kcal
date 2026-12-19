@@ -3,6 +3,7 @@
 namespace Tests\Feature\Http\Controllers;
 
 use App\Http\Controllers\MealsController;
+use Illuminate\Support\Facades\Vite;
 use Tests\LoggedInTestCase;
 
 class MealsControllerTest extends LoggedInTestCase
@@ -16,6 +17,7 @@ class MealsControllerTest extends LoggedInTestCase
         $edit_url = action([MealsController::class, 'edit']);
         $response = $this->get($edit_url);
         $response->assertOk();
+        $response->assertSee(Vite::asset('resources/js/draggable.js'), false);
 
         $meal_data = [];
         $this->user->meals->each(function (array $meal) use (&$meal_data) {

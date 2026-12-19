@@ -50,26 +50,28 @@
 
     @once
         @push('scripts')
-            <script src="{{ asset('js/draggable.js') }}"></script>
+            @vite('resources/js/draggable.js')
             <script type="text/javascript">
-                // Activate meals sortable.
-                const mealsSortable = new Draggable.Sortable(document.querySelector('.meals'), {
-                    draggable: '.draggable',
-                    handle: '.draggable-handle',
-                    mirror: {
-                        appendTo: '.meals',
-                        constrainDimensions: true,
-                    },
-                })
+                document.addEventListener('DOMContentLoaded', () => {
+                    // Activate meals sortable.
+                    const mealsSortable = new Draggable.Sortable(document.querySelector('.meals'), {
+                        draggable: '.draggable',
+                        handle: '.draggable-handle',
+                        mirror: {
+                            appendTo: '.meals',
+                            constrainDimensions: true,
+                        },
+                    })
 
-                // Recalculate weight (order) of all ingredients.
-                mealsSortable.on('drag:stopped', (e) => {
-                    Array.from(e.sourceContainer.children)
-                        .filter(el => el.classList.contains('draggable'))
-                        .forEach((el, index) => {
-                            el.querySelector('input[name$="[weight][]"]').value = index;
-                        });
-                })
+                    // Recalculate weight (order) of all ingredients.
+                    mealsSortable.on('drag:stopped', (e) => {
+                        Array.from(e.sourceContainer.children)
+                            .filter(el => el.classList.contains('draggable'))
+                            .forEach((el, index) => {
+                                el.querySelector('input[name$="[weight][]"]').value = index;
+                            });
+                    })
+                });
             </script>
         @endpush
     @endonce

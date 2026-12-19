@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -15,6 +16,48 @@ class AuthenticationTest extends TestCase
     {
         $response = $this->get('/login');
         $response->assertStatus(200);
+        $response->assertSee(Vite::asset('resources/css/app.css'), false);
+        $response->assertSee(Vite::asset('resources/js/app.js'), false);
+    }
+
+    public function testLocalViteServerIsAllowedByContentSecurityPolicy(): void
+    {
+        $hotFile = tempnam(sys_get_temp_dir(), 'vite-hot-');
+        file_put_contents($hotFile, 'http://localhost:5173');
+        Vite::useHotFile($hotFile);
+        $this->app['env'] = 'local';
+
+        try {
+            $response = $this->get('/login');
+
+            $response->assertOk();
+            $response->assertHeaderContains('Content-Security-Policy', "connect-src 'self' http://localhost:5173 ws://localhost:5173");
+            $response->assertHeaderContains('Content-Security-Policy', "script-src 'self' 'unsafe-eval' 'unsafe-inline' http://localhost:5173");
+            $response->assertHeaderContains('Content-Security-Policy', "style-src 'self' 'unsafe-inline' http://localhost:5173");
+            $response->assertHeaderContains('Content-Security-Policy', "worker-src 'self' blob:");
+        } finally {
+            Vite::useHotFile(public_path('hot'));
+            unlink($hotFile);
+        }
+    }
+
+    public function testProductionDoesNotAllowViteServerInContentSecurityPolicy(): void
+    {
+        $hotFile = tempnam(sys_get_temp_dir(), 'vite-hot-');
+        file_put_contents($hotFile, 'http://localhost:5173');
+        Vite::useHotFile($hotFile);
+        $this->app['env'] = 'production';
+
+        try {
+            $response = $this->get('/login');
+
+            $response->assertOk();
+            $this->assertStringNotContainsString('localhost:5173', $response->headers->get('Content-Security-Policy'));
+            $this->assertStringNotContainsString('worker-src', $response->headers->get('Content-Security-Policy'));
+        } finally {
+            Vite::useHotFile(public_path('hot'));
+            unlink($hotFile);
+        }
     }
 
     public function testUserCanAuthenticateUsingLoginScreen(): void

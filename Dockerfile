@@ -1,5 +1,14 @@
 ARG MEDIA_LIBRARY_DEPS="jpegoptim optipng pngquant gifsicle"
 
+FROM node:24-trixie-slim AS assets
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY vite.config.mjs postcss.config.cjs tailwind.config.js ./
+COPY resources ./resources
+RUN npm run build
+
 FROM php:8.4-fpm-alpine
 
 ARG MEDIA_LIBRARY_DEPS
@@ -57,6 +66,7 @@ RUN adduser -S -u 1000 -s /bin/bash -G www www
 # Setup working directory.
 WORKDIR /app
 COPY --chown=www:www . /app
+COPY --from=assets --chown=www:www /app/public/build /app/public/build
 
 # Install dependencies.
 RUN composer install --optimize-autoloader --no-dev

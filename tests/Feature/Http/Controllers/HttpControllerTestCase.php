@@ -58,7 +58,7 @@ abstract class HttpControllerTestCase extends LoggedInTestCase
     /**
      * Test instance view.
      */
-    public function testCanViewInstance(): void
+    protected function assertCanViewInstance(): void
     {
         $instance = $this->createInstance();
         $view_url = action([$this->class(), 'show'], [$this->routeKey() => $instance]);
@@ -70,7 +70,7 @@ abstract class HttpControllerTestCase extends LoggedInTestCase
     /**
      * Test instance edit.
      */
-    public function testCanEditInstance(): void
+    protected function assertCanEditInstance(): void
     {
         $instance = $this->createInstance();
         $edit_url = action([$this->class(), 'edit'], [$this->routeKey() => $instance]);

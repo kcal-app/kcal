@@ -11,6 +11,7 @@ use Database\Factories\RecipeFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Vite;
 
 class RecipeControllerTest extends HttpControllerTestCase
 {
@@ -53,11 +54,19 @@ class RecipeControllerTest extends HttpControllerTestCase
             ->createOneWithMedia();
     }
 
+    public function testCanViewInstance(): void
+    {
+        $this->assertCanViewInstance();
+    }
+
     public function testCanAddInstance(): void
     {
         $create_url = action([$this->class(), 'create']);
         $response = $this->get($create_url);
         $response->assertOk();
+        $response->assertSee(Vite::asset('resources/css/recipes/edit.css'), false);
+        $response->assertSee(Vite::asset('resources/js/draggable.js'), false);
+        $response->assertSee(Vite::asset('resources/js/quill.js'), false);
 
         $ingredient_amounts = IngredientAmount::factory()
             ->count(10)

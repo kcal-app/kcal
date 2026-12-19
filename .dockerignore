@@ -12,5 +12,10 @@
 !ATTRIBUTIONS.md
 !composer.json
 !composer.lock
+!package.json
+!package-lock.json
+!postcss.config.cjs
+!tailwind.config.js
+!vite.config.mjs
 !LICENSE
 !README.md
