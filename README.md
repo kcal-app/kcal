@@ -182,7 +182,49 @@ at [kcalapp/kcal](https://hub.docker.com/repository/docker/kcalapp/kcal) on Dock
 See the [kcal-app/kcal-docker](https://github.com/kcal-app/kcal-docker) repository
 for a Docker Compose based template and instructions.
 
-### Manual
+### Manual (Debian)
+
+The following setup targets Debian 12 (Bookworm) or newer. Debian's default PHP
+packages may not provide PHP 8.4, so this setup uses the [SURY PHP
+repository](https://packages.sury.org/php/). It uses MariaDB, which is the
+default MySQL-compatible server in Debian.
+
+1. Install repository prerequisites.
+
+       sudo apt-get update
+       sudo apt-get install -y ca-certificates curl wget gnupg git unzip apt-transport-https
+
+1. Add the PHP 8.4 repository.
+
+       curl -sSL https://packages.sury.org/php/README.txt | sudo bash
+
+1. Add the Elasticsearch 7.x repository.
+
+       wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo gpg --dearmor -o /usr/share/keyrings/elasticsearch-keyring.gpg
+       echo "deb [signed-by=/usr/share/keyrings/elasticsearch-keyring.gpg] https://artifacts.elastic.co/packages/7.x/apt stable main" | sudo tee /etc/apt/sources.list.d/elastic-7.x.list
+
+1. Add the Node.js 24 repository.
+
+       curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+
+1. Update available packages and install dependencies.
+
+       sudo apt-get update
+       sudo apt-get install -y elasticsearch mariadb-server nginx php8.4-cli php8.4-bcmath php8.4-curl php8.4-gd php8.4-intl php8.4-mbstring php8.4-mysql php8.4-redis php8.4-xml php8.4-zip php8.4-fpm redis-server nodejs
+
+Continue with [Manual (Ubuntu)](#manual-ubuntu) from **Start Elasticsearch and
+configure to run at start up**. The remaining service, nginx, Composer, Node.js,
+application, and permissions steps also apply to Debian. When creating the
+database user, use the MariaDB-compatible command below instead of the MySQL
+command in that section.
+
+       sudo mariadb
+       CREATE DATABASE `kcal`;
+       CREATE USER 'kcal'@'localhost' IDENTIFIED BY '<choose-a-password>';
+       GRANT ALL ON `kcal`.* TO 'kcal'@'localhost';
+       FLUSH PRIVILEGES;
+
+### Manual (Ubuntu)
 
 This deployment process has been tested with an Ubuntu 20.04 LTS instance with
 2GB of memory which should be enough to host the app for a few regular users.
